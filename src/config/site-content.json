@@ -30,9 +30,13 @@
 		{
 			"id": "a46372ff45bc5524",
 			"url": "/images/art/a46372ff45bc5524.jpg"
+		},
+		{
+			"id": "5c54165268be80c9",
+			"url": "/images/art/5c54165268be80c9.jpg"
 		}
 	],
-	"currentArtImageId": "a46372ff45bc5524",
+	"currentArtImageId": "5c54165268be80c9",
 	"backgroundImages": [
 		{
 			"id": "",
