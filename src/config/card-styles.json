@@ -27,7 +27,7 @@
 	"calendarCard": {
 		"width": 350,
 		"height": 286,
-		"order": 5,
+		"order": 12,
 		"offsetX": null,
 		"offsetY": null,
 		"enabled": true
@@ -103,6 +103,6 @@
 		"order": 11,
 		"offsetX": null,
 		"offsetY": null,
-		"enabled": false
+		"enabled": true
 	}
 }
