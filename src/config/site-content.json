@@ -32,6 +32,10 @@
 			"url": "/images/art/a46372ff45bc5524.jpg"
 		},
 		{
+			"id": "1c7b726fe720679b",
+			"url": "/images/art/1c7b726fe720679b.jpg"
+		},
+		{
 			"id": "5c54165268be80c9",
 			"url": "/images/art/5c54165268be80c9.jpg"
 		}
@@ -72,8 +76,6 @@
 	"isCachePem": false,
 	"hideEditButton": false,
 	"enableCategories": true,
-	"currentHatIndex": 3,
-	"hatFlipped": false,
 	"beian": {
 		"text": "",
 		"link": ""

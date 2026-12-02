@@ -41,6 +41,7 @@ export default function ShareCard() {
 	return (
 		<HomeDraggableLayer cardKey='shareCard' x={x} y={y} width={styles.width} height={styles.height}>
 			<Card order={styles.order} width={styles.width} height={styles.height} x={x} y={y}>
+
 				<h2 className='text-secondary text-sm'>随机推荐</h2>
 
 				<Link href='/share' className='mt-2 block space-y-2'>
