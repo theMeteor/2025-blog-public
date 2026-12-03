@@ -74,7 +74,7 @@
 	"clockShowSeconds": true,
 	"summaryInContent": false,
 	"isCachePem": true,
-	"hideEditButton": true,
+	"hideEditButton": false,
 	"enableCategories": true,
 	"beian": {
 		"text": "",
