@@ -66,15 +66,15 @@
 		{
 			"id": "email",
 			"type": "email",
-			"value": "yysuni1001@gmail.com",
+			"value": "2083587025@qq.com",
 			"label": "",
 			"order": 1
 		}
 	],
-	"clockShowSeconds": false,
+	"clockShowSeconds": true,
 	"summaryInContent": false,
-	"isCachePem": false,
-	"hideEditButton": false,
+	"isCachePem": true,
+	"hideEditButton": true,
 	"enableCategories": true,
 	"beian": {
 		"text": "",
