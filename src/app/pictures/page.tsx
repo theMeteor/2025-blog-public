@@ -14,7 +14,10 @@ import { EditToolbar, EditToolbarActionButton } from '@/components/edit-toolbar'
 export interface Picture {
 	id: string
 	uploadedAt: string
+	/** 组级描述，作为单图描述缺省时的回落值（旧数据只有这个字段） */
 	description?: string
+	/** 与 images 按索引一一对应的单图描述；某项为 undefined 时回落到 description */
+	descriptions?: (string | undefined)[]
 	image?: string
 	images?: string[]
 }
@@ -26,8 +29,7 @@ export default function Page() {
 	const [imageItems, setImageItems] = useState<Map<string, ImageItem>>(new Map())
 	const router = useRouter()
 
-	const { isEditMode, setIsEditMode, enterEditMode, isSaving, hideEditButton, keyInputRef, buttonText, handleSaveClick, handlePemChange } =
-		useEditPage()
+	const { isEditMode, setIsEditMode, enterEditMode, isSaving, hideEditButton, keyInputRef, buttonText, handleSaveClick, handlePemChange } = useEditPage()
 
 	const handleUploadSubmit = ({ images, description }: { images: ImageItem[]; description: string }) => {
 		const now = new Date().toISOString()
@@ -60,6 +62,23 @@ export default function Page() {
 		setIsUploadDialogOpen(false)
 	}
 
+	const handleDescriptionChange = (pictureId: string, imageIndex: number | 'single', value: string) => {
+		setPictures(prev =>
+			prev.map(picture => {
+				if (picture.id !== pictureId) return picture
+
+				const index = imageIndex === 'single' ? 0 : imageIndex
+				const nextDescriptions = [...(picture.descriptions ?? [])]
+				while (nextDescriptions.length <= index) {
+					nextDescriptions.push(undefined)
+				}
+				nextDescriptions[index] = value
+
+				return { ...picture, descriptions: nextDescriptions }
+			})
+		)
+	}
+
 	const handleDeleteSingleImage = (pictureId: string, imageIndex: number | 'single') => {
 		setPictures(prev => {
 			return prev
@@ -77,7 +96,8 @@ export default function Page() {
 						}
 						return {
 							...picture,
-							images: newImages
+							images: newImages,
+							descriptions: picture.descriptions?.filter((_, idx) => idx !== imageIndex)
 						}
 					}
 
@@ -154,7 +174,13 @@ export default function Page() {
 		<>
 			<input ref={keyInputRef} type='file' accept='.pem' className='hidden' onChange={handlePemChange} />
 
-			<RandomLayout pictures={pictures} isEditMode={isEditMode} onDeleteSingle={handleDeleteSingleImage} onDeleteGroup={handleDeleteGroup} />
+			<RandomLayout
+				pictures={pictures}
+				isEditMode={isEditMode}
+				onDeleteSingle={handleDeleteSingleImage}
+				onDeleteGroup={handleDeleteGroup}
+				onDescriptionChange={handleDescriptionChange}
+			/>
 
 			{pictures.length === 0 && (
 				<div className='text-secondary flex min-h-screen items-center justify-center text-center text-sm'>
@@ -172,11 +198,7 @@ export default function Page() {
 				onSave={() => handleSaveClick(persist)}
 				editButtonClassName='bg-white/60'
 				leadingEditActions={
-					<EditToolbarActionButton
-						onClick={() => router.push('/image-toolbox')}
-						label='压缩工具'
-						className='bg-blue-50 px-4 text-blue-700'
-					/>
+					<EditToolbarActionButton onClick={() => router.push('/image-toolbox')} label='压缩工具' className='bg-blue-50 px-4 text-blue-700' />
 				}
 				extraEditActions={<EditToolbarActionButton onClick={() => setIsUploadDialogOpen(true)} label='上传' />}
 			/>

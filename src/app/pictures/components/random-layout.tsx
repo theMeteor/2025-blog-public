@@ -13,6 +13,7 @@ interface RandomLayoutProps {
 	isEditMode?: boolean
 	onDeleteSingle?: (pictureId: string, imageIndex: number | 'single') => void
 	onDeleteGroup?: (picture: Picture) => void
+	onDescriptionChange?: (pictureId: string, imageIndex: number | 'single', value: string) => void
 }
 
 type PositionedItem = {
@@ -38,6 +39,7 @@ interface FloatingImageProps {
 	isEditMode?: boolean
 	onDeleteSingle?: (pictureId: string, imageIndex: number | 'single') => void
 	onDeleteGroup?: () => void
+	onDescriptionChange?: (pictureId: string, imageIndex: number | 'single', value: string) => void
 }
 
 type UrlItem = {
@@ -57,7 +59,7 @@ const buildUrlList = (pictures: Picture[]): UrlItem[] => {
 			result.push({
 				url: picture.image,
 				groupIndex: index,
-				description: picture.description,
+				description: picture.descriptions?.[0] ?? picture.description,
 				uploadedAt: picture.uploadedAt,
 				pictureId: picture.id,
 				imageIndex: 'single'
@@ -69,7 +71,7 @@ const buildUrlList = (pictures: Picture[]): UrlItem[] => {
 				...picture.images.map((url, imageIndex) => ({
 					url,
 					groupIndex: index,
-					description: picture.description,
+					description: picture.descriptions?.[imageIndex] ?? picture.description,
 					uploadedAt: picture.uploadedAt,
 					pictureId: picture.id,
 					imageIndex: imageIndex
@@ -79,6 +81,15 @@ const buildUrlList = (pictures: Picture[]): UrlItem[] => {
 	}
 
 	return result
+}
+
+// 稳定哈希：以组 ID 为基数，使便签颜色不随图片删除或排序而整体漂移
+const hashString = (str: string) => {
+	let hash = 0
+	for (let i = 0; i < str.length; i++) {
+		hash = (hash * 31 + str.charCodeAt(i)) | 0
+	}
+	return Math.abs(hash)
 }
 
 let lastZIndex = 10
@@ -130,7 +141,8 @@ const FloatingImage = ({
 	imageIndex,
 	isEditMode,
 	onDeleteSingle,
-	onDeleteGroup
+	onDeleteGroup,
+	onDescriptionChange
 }: FloatingImageProps) => {
 	const { centerX, centerY } = useCenterStore()
 	const { maxSM, init } = useSize()
@@ -319,14 +331,17 @@ const FloatingImage = ({
 				)}
 			</motion.div>
 
-			{isZoomed && description && (
+			{isZoomed && (description || isEditMode) && (
 				<motion.div
 					drag
 					dragConstraints={maxSM ? undefined : bodyRef}
 					dragMomentum={false}
-					className='fixed min-h-[150px] w-[200px] cursor-pointer p-6 shadow'
+					className={cn('fixed min-h-[150px] w-[200px] p-6 shadow', !isEditMode && 'cursor-pointer')}
 					style={{
-						backgroundColor: siteContent.backgroundColors[groupIndex % siteContent.backgroundColors.length],
+						backgroundColor:
+							siteContent.backgroundColors[
+								(hashString(pictureId || String(groupIndex)) + (imageIndex === 'single' ? 0 : imageIndex)) % siteContent.backgroundColors.length
+							],
 						zIndex: TOP_Z_INDEX + 1,
 						right: maxSM ? 12 : centerX / 3,
 						top: maxSM ? 12 : centerY
@@ -334,7 +349,20 @@ const FloatingImage = ({
 					initial={{ opacity: 0, scale: 0.4 }}
 					animate={{ opacity: 1, scale: 1 }}>
 					<div className='text-secondary mb-2 text-xs'>{formatUploadedAt(uploadedAt)}</div>
-					<div className='text-sm'>{description}</div>
+					{isEditMode ? (
+						/* 阻止冒泡：避免选中文字时触发浮层拖拽 */
+						<div onPointerDown={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()} onDragStart={e => e.preventDefault()}>
+							<textarea
+								value={description ?? ''}
+								onChange={e => onDescriptionChange?.(pictureId, imageIndex, e.target.value)}
+								placeholder='添加描述...'
+								rows={5}
+								className='text-secondary w-full cursor-text resize-none rounded-md border border-black/10 bg-white/40 px-2 py-1.5 text-sm focus:border-black/25 focus:bg-white/60 focus:outline-none'
+							/>
+						</div>
+					) : (
+						<div className='text-sm'>{description}</div>
+					)}
 				</motion.div>
 			)}
 		</>
@@ -388,7 +416,7 @@ const getStablePosition = (uniqueId: string, width: number, height: number): Pos
 	return position
 }
 
-export const RandomLayout = ({ pictures, isEditMode = false, onDeleteSingle, onDeleteGroup }: RandomLayoutProps) => {
+export const RandomLayout = ({ pictures, isEditMode = false, onDeleteSingle, onDeleteGroup, onDescriptionChange }: RandomLayoutProps) => {
 	useCenterInit()
 	const { width, height } = useCenterStore()
 	const [show, setShow] = useState(false)
@@ -438,6 +466,7 @@ export const RandomLayout = ({ pictures, isEditMode = false, onDeleteSingle, onD
 						isEditMode={isEditMode}
 						onDeleteSingle={onDeleteSingle}
 						onDeleteGroup={picture ? () => onDeleteGroup?.(picture) : undefined}
+						onDescriptionChange={onDescriptionChange}
 					/>
 				)
 			})}
