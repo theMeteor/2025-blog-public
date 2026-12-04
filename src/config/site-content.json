@@ -76,6 +76,7 @@
 	"isCachePem": true,
 	"hideEditButton": false,
 	"enableCategories": true,
+	"bgmAutoPlay": true,
 	"beian": {
 		"text": "",
 		"link": ""
